@@ -32,7 +32,12 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt
 
-      - name: Executar bot de vagas
+            - name: Preparar historico
+        run: |
+          mkdir -p data
+          if [ ! -f data/publicadas.json ]; then
+            echo "[]" > data/publicadas.json
+          fi
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
