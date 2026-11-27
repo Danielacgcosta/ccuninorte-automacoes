@@ -110,7 +110,6 @@ PALAVRAS_EXCLUIDAS = [
 PALAVRAS_MANAUS = [
     "manaus",
     "amazonas",
-    "am",
     "zona franca de manaus",
 ]
 
