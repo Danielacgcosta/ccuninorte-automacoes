@@ -1,0 +1,53 @@
+
+name: Bot de Vagas - Ciencias da Computacao
+
+on:
+  schedule:
+    # Horarios de Manaus (UTC-4):
+    # 09h, 13h, 17h e 21h
+    - cron: "0 13,17,21,1 * * *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-vagas
+  cancel-in-progress: false
+
+jobs:
+  buscar-vagas:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Executar bot de vagas
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: python src/vagas.py
+
+      - name: Salvar historico de vagas
+        run: |
+          git config user.name "Code Campus Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/publicadas.json
+
+          if git diff --cached --quiet; then
+            echo "Nenhum historico novo para salvar."
+          else
+            git commit -m "Atualiza historico de vagas"
+            git push
+          fi
